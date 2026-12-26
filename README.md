@@ -10,7 +10,7 @@ Die Website erzählt Ortsgeschichte, Landschaft, St. Anna und Dorfleben als stat
 - Tailwind CSS 4
 - Bun als Paketmanager und Produktionsserver
 - Responsive Bilder über `astro:assets`
-- Docker-Deployment auf Vertex RKE2 mit Fleet
+- Veröffentlichung über GitHub Pages
 - GitHub Actions mit `astro check` und Produktions-Build
 - Keine Datenbank, kein CMS, keine Client-Bibliothek
 - Keine Cookies und derzeit keine Reichweitenmessung
@@ -43,4 +43,4 @@ Die Recherchegrundlagen stehen auf `/quellen`. Alle Fotografien stammen aus Wiki
 
 Das Dockerfile baut die statische Ausgabe und liefert sie über einen kleinen Bun-Server mit Sicherheits- und Cache-Headern aus. Kubernetes prüft `/health.json`.
 
-Die Anwendung läuft auf Vertex RKE2 und wird von Fleet verwaltet. CloudFront liefert `hof-stetten.de` aus und schützt den Vertex-Ursprung mit einem Verifizierungsheader. `www.hof-stetten.de` leitet am CloudFront-Edge auf die Hauptdomain um. Die AWS-Konfiguration liegt in `infra/cloudfront.yaml`; die Deployment-Manifeste liegen im privaten Repository `vertex-fleet`.
+GitHub Actions veröffentlicht nach den Prüfungen auf `main` das getestete Verzeichnis `dist` auf GitHub Pages. Die eigene Domain ist in den Pages-Einstellungen hinterlegt. Unter `/health.json` liegt die statische Statusdatei.
