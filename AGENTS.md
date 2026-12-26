@@ -15,7 +15,7 @@ This is the canonical instruction file for this repository. Claude Code loads it
 
 This is a static, editorial local-history site for Hofstetten.
 
-It uses Astro, Tailwind CSS, Bun, static output, Docker, and Vertex RKE2 with Fleet. It has no database, CMS, or client framework.
+It uses Astro, Tailwind CSS, Bun, static output, Docker for testing, and GitHub Pages. It has no database, CMS, or client framework.
 
 ## Project rules
 
@@ -24,10 +24,7 @@ It uses Astro, Tailwind CSS, Bun, static output, Docker, and Vertex RKE2 with Fl
 - Preserve static output, accessibility, responsive images, and reduced-motion behavior.
 - Reuse the established editorial design rather than adding generic decorative sections.
 - Verify image licensing, acquisition source, and attribution.
-- CloudFront serves the apex and `www.hof-stetten.de`. Its viewer-request
-  function redirects GET/HEAD requests on www to the canonical apex, preserving
-  path and query. The Vertex origin requires the verification header. Test the
-  redirect publicly and the origin with and without that header.
+- Verify the www redirect to the apex on GitHub Pages, including path and query. The legacy origin header applies only to the container tests.
 
 ## Commands
 
@@ -98,12 +95,12 @@ credentials, production records and personal data from public issues and commits
 
 ## Production security gates
 
-Verified main-branch images are published to GHCR after CI and the image scan;
-Vertex Fleet promotes the published image digest. Keep an always-running push
+GitHub Pages publishes only the tested dist from the main-branch image.
+Keep the custom domain in repository Pages settings. Keep an always-running push
 workflow and do not cancel its main-branch runs. PR branch cleanup never
 justifies bypassing CI. Public repositories also enforce CodeQL results on main.
 CI builds the production image once and runs its scan and functional checks in
-the same job, alongside separate source checks. It publishes that image only
+the same job, alongside separate source checks. It publishes the static site only
 after both jobs pass. The scheduled
 container security workflow independently rebuilds and scans. Retain the full
 scan report. Fixable HIGH/CRITICAL findings block delivery;
