@@ -3,14 +3,14 @@ import { burstTime, drawSwan, finaleEnd } from "./swan";
 // Burst time in seconds, position over the village, radius and colour.
 const score = [
   [1.25, 0.32, 0.26, 0.17, "#ffbc62"],
-  [2.65, 0.69, 0.22, 0.15, "#ffe8bb"],
-  [3.15, 0.57, 0.31, 0.10, "#ffc879"],
-  [5.10, 0.44, 0.24, 0.20, "#ffdb95"],
-  [6.85, 0.24, 0.30, 0.11, "#ffbd68"],
-  [7.05, 0.76, 0.29, 0.12, "#ffcf83"],
+  [2.92, 0.69, 0.22, 0.15, "#ffe8bb"],
+  [3.43, 0.57, 0.31, 0.10, "#ffc879"],
+  [5.28, 0.44, 0.24, 0.20, "#ffdb95"],
+  [7.45, 0.24, 0.28, 0.14, "#ffbd68"],
+  [7.80, 0.76, 0.26, 0.15, "#ffcf83"],
 ] as const;
 
-export function launchFireworks(canvas: HTMLCanvasElement): () => void {
+export function launchFireworks(canvas: HTMLCanvasElement, onFinish?: () => void): () => void {
   const context = canvas.getContext("2d");
   if (!context) return () => {};
   const ctx = context;
@@ -21,11 +21,14 @@ export function launchFireworks(canvas: HTMLCanvasElement): () => void {
       // Project a spherical shell onto the photograph with varied initial speeds.
       const angle = i * 2.4 + Math.random() * 0.12;
       const depth = Math.random() * 2 - 1;
+      const willow = i % (radius >= 0.2 ? 2 : 5) === 0;
       const speed = Math.sqrt(1 - depth * depth) * (0.85 + Math.random() * 0.25);
       return {
         dx: Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
-        life: (1.3 + radius * 9) * (0.58 + Math.random() * 0.42),
+        life: (1.3 + radius * 9) * (willow ? 1 : 0.52 + Math.random() * 0.42),
+        trail: willow ? 1.65 : 0.8 + Math.random() * 0.35,
+        gravity: 0.09 + Math.random() * 0.045,
         phase: Math.random() * 6.28,
         weight: 0.65 + Math.random() * 0.85,
       };
@@ -46,12 +49,25 @@ export function launchFireworks(canvas: HTMLCanvasElement): () => void {
     brush.fillRect(0, 0, 32, 32);
   }
 
-  const start = performance.now();
+  let start = performance.now();
+  let hiddenAt = document.hidden ? start : null;
   let frame = 0;
   let previous = -1;
   let lastFlash = "0";
 
+  function visibilityChanged() {
+    if (document.hidden && hiddenAt === null) {
+      hiddenAt = performance.now();
+      cancelAnimationFrame(frame);
+    } else if (!document.hidden && hiddenAt !== null) {
+      start += performance.now() - hiddenAt;
+      hiddenAt = null;
+      frame = requestAnimationFrame(draw);
+    }
+  }
+
   function stop() {
+    document.removeEventListener("visibilitychange", visibilityChanged);
     cancelAnimationFrame(frame);
     scene?.style.removeProperty("--flash");
     canvas.width = canvas.height = 1;
@@ -59,7 +75,11 @@ export function launchFireworks(canvas: HTMLCanvasElement): () => void {
 
   function draw(now: number) {
     const elapsed = (now - start) / 1000;
-    if (elapsed >= finaleEnd) return stop();
+    if (elapsed >= finaleEnd) {
+      stop();
+      onFinish?.();
+      return;
+    }
     frame = requestAnimationFrame(draw);
     if (elapsed - previous < 1 / 65) return;
     previous = elapsed;
@@ -114,46 +134,54 @@ export function launchFireworks(canvas: HTMLCanvasElement): () => void {
 
       // Sample the trajectory by time so slow frames never lengthen the trails.
       const distance = radius * (1 - Math.exp(-2.2 * t));
-      const fall = radius * 0.102 * t * t;
+      const fall = radius * t * t;
       const drift = radius * 0.025 * t * t;
       ctx.strokeStyle = shell.colour;
       ctx.fillStyle = "#fff6db";
       for (const spark of shell.sparks) {
         if (t >= spark.life) continue;
-        const { dx, dy, phase, weight } = spark;
+        const { dx, dy, phase, weight, gravity, trail } = spark;
         const px = x + dx * distance + drift;
-        const py = y + dy * distance + fall;
+        const py = y + dy * distance + fall * gravity;
         const fade = Math.min(1, (spark.life - t) * 1.6);
-        const shimmer = 1 - Math.min(0.48, t * 0.45) * (1 + Math.sin(phase + weight * t * 15));
+        const shimmer = 1 - Math.min(0.44, t * 0.35) * (1 + Math.sin(phase + weight * t * 11));
+        const spacing = (0.065 + t * 0.095) * trail;
         let sx = px;
         let sy = py;
         for (let i = 1; i <= 3; i++) {
-          const tail = Math.max(0, t - (0.07 + t * 0.06) * weight * i);
+          const tail = Math.max(0, t - spacing * i);
           const length = radius * (1 - Math.exp(-2.2 * tail));
-          ctx.globalAlpha = fade * shimmer * (0.97 - i * 0.26);
+          ctx.globalAlpha = fade * (0.6 + 0.4 * shimmer) * (0.94 - i * 0.26);
           ctx.lineWidth = weight * (1.45 - i * 0.28);
           ctx.beginPath();
           ctx.moveTo(sx, sy);
           sx = x + dx * length + radius * 0.025 * tail * tail;
-          sy = y + dy * length + radius * 0.102 * tail * tail;
-          ctx.lineTo(sx, sy);
+          sy = y + dy * length + radius * gravity * tail * tail;
+          // A control point halfway through each segment bends the longest hanging trails as they fall.
+          const mid = (tail + t - spacing * (i - 1)) / 2;
+          const control = radius * (1 - Math.exp(-2.2 * mid));
+          ctx.quadraticCurveTo(x + dx * control + radius * 0.025 * mid * mid,
+            y + dy * control + radius * gravity * mid * mid, sx, sy);
           ctx.stroke();
           if (!tail) break;
         }
         ctx.globalAlpha = fade * shimmer;
-        const size = 8 * weight;
+        const size = (6 + Math.min(t, 1) * 2) * weight;
         ctx.drawImage(glow, px - size, py - size, size * 2, size * 2);
         ctx.fillRect(px - weight, py - weight, weight * 1.8, weight * 1.8);
       }
     }
 
-    drawSwan(ctx, glow, w, h, elapsed - burstTime);
+    const swanAge = elapsed - burstTime;
+    if (swanAge >= 0) flash = Math.max(flash, Math.exp(-3.5 * swanAge));
+    drawSwan(ctx, glow, w, h, swanAge);
 
     const value = flash.toFixed(2);
     if (value !== lastFlash) scene?.style.setProperty("--flash", value);
     lastFlash = value;
   }
 
-  frame = requestAnimationFrame(draw);
+  document.addEventListener("visibilitychange", visibilityChanged);
+  if (hiddenAt === null) frame = requestAnimationFrame(draw);
   return stop;
 }

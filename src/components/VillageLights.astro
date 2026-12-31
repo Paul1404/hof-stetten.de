@@ -33,14 +33,14 @@ const houses = [
   <svg viewBox="0 0 2560 1707">
     <defs>
       <radialGradient id="window-halo">
-        <stop stop-color="#ffce78" stop-opacity=".85" />
-        <stop offset=".23" stop-color="#ffad47" stop-opacity=".47" />
-        <stop offset=".55" stop-color="#ff9637" stop-opacity=".17" />
+        <stop stop-color="#ffc465" stop-opacity=".92" />
+        <stop offset=".23" stop-color="#ffa638" stop-opacity=".54" />
+        <stop offset=".55" stop-color="#ff8d25" stop-opacity=".19" />
         <stop offset="1" stop-color="#ff8d25" stop-opacity="0" />
       </radialGradient>
     </defs>
     {houses.map((windows, i) => (
-      <g style={`--delay:${1400 + i * 44 + (i % 3) * 90}ms`}>
+      <g style={`--delay:${1400 + i * 40 + (i * 137) % 310}ms; --rise:${320 + (i * 97) % 280}ms`}>
         {windows.map(([x, y]) => (
           <circle cx={x} cy={y} r={13 + i % 6} fill="url(#window-halo)" />
         ))}
@@ -50,6 +50,7 @@ const houses = [
     ))}
     <g style="--delay: 2600ms">
       <ellipse cx="1127" cy="741" rx="74" ry="54" fill="url(#window-halo)" />
+      <ellipse cx="1104" cy="760" rx="24" ry="8" transform="rotate(-20 1104 760)" fill="url(#window-halo)" opacity=".6" />
       <path fill="#ffca72" opacity=".36" d="M1095 735l11-17 18 21 30-17 2 17-31 20-28-3z" />
       <path fill="#fff5c3" d="M1109 757v-7q2-3 4 0v8z M1129 747l-1-9 3-2 1 9z M1137 742l-1-9 3-2 1 9z M1146 736l-1-9 3-2 1 9z" />
     </g>
@@ -90,7 +91,7 @@ const houses = [
 
   @media (prefers-reduced-motion: no-preference) {
     :global(.is-january:not(.is-settled)) g {
-      animation: light-window 480ms ease-out var(--delay) backwards;
+      animation: light-window var(--rise, 480ms) ease-in-out var(--delay) backwards;
     }
   }
 

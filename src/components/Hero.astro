@@ -80,7 +80,10 @@ import PhotoCredit from "./PhotoCredit.astro";
       <p class="hero-subtitle">Ein Kirchdorf in den Haßbergen, zwischen Ebern und Haßfurt.</p>
     </div>
   </div>
-  <button class="scene-toggle" type="button" hidden>Animation anhalten</button>
+  <div class="scene-controls">
+    <button class="scene-toggle" type="button" hidden>Animation anhalten</button>
+    <button class="scene-replay" type="button" hidden>Feuerwerk wiederholen</button>
+  </div>
 </section>
 
 <style>
@@ -88,7 +91,14 @@ import PhotoCredit from "./PhotoCredit.astro";
   .hero:not(.is-january) canvas { display: none; }
 
   @media (max-width: 47.999rem) {
+    .hero.is-january { min-height: max(34rem, calc(100svh - 3.5rem - 1px)); }
     .hero.is-january .hero-image img { object-position: 44% 50%; }
+  }
+
+  /* Finish reframing the aerial before the first windows light up. */
+  @media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
+    .hero.is-january:not(.is-settled) { transition: min-height 1.25s ease-in-out; }
+    .hero.is-january:not(.is-settled) .hero-image img { transition: object-position 1.25s ease-in-out; }
   }
 
   canvas {
@@ -99,11 +109,16 @@ import PhotoCredit from "./PhotoCredit.astro";
     pointer-events: none;
   }
 
-  .scene-toggle {
+  .scene-controls {
     position: absolute;
     z-index: 2;
     bottom: 0.5rem;
     left: max(1rem, calc((100% - 64rem) / 2));
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .scene-controls button {
     min-height: 2.75rem;
     font-size: 0.75rem;
     letter-spacing: 0.035em;
@@ -111,7 +126,7 @@ import PhotoCredit from "./PhotoCredit.astro";
     color: #fff9e6;
   }
 
-  .scene-toggle:hover { text-decoration: underline; }
+  .scene-controls button:hover { text-decoration: underline; }
 </style>
 
 <script>
@@ -120,6 +135,7 @@ import PhotoCredit from "./PhotoCredit.astro";
   const hero = document.querySelector<HTMLElement>(".hero")!;
   const awakening = hero.querySelector<HTMLElement>(".hero-awakening")!;
   const toggle = hero.querySelector<HTMLButtonElement>(".scene-toggle")!;
+  const replay = hero.querySelector<HTMLButtonElement>(".scene-replay")!;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let hasPlayed = false;
 
@@ -149,6 +165,7 @@ import PhotoCredit from "./PhotoCredit.astro";
   let stopEffects: (() => void) | undefined;
 
   function renderScene() {
+    replay.hidden = true;
     stopEffects?.();
     stopEffects = undefined;
     const still = paused || reduceMotion.matches;
@@ -166,7 +183,7 @@ import PhotoCredit from "./PhotoCredit.astro";
     const controller = new AbortController();
     stopEffects = () => controller.abort();
     void import("../scripts/celebration").then(({ celebrate }) => {
-      if (!controller.signal.aborted) celebrate(hero, controller.signal);
+      if (!controller.signal.aborted) celebrate(hero, replay, controller.signal);
     });
   }
 

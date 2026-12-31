@@ -7,7 +7,8 @@
 
 .hero.is-january .hero-scrim {
   background:
-    radial-gradient(ellipse 66% 65% at 15% 0%, rgb(142 189 238 / 0.19), transparent 76%),
+    radial-gradient(ellipse 56% 51% at 23% 13%, rgb(158 196 240 / 0.23), transparent 78%),
+    radial-gradient(ellipse 60% 13% at 42% 34%, rgb(161 171 218 / 0.09), transparent),
     radial-gradient(ellipse 72% 54% at 54% 46%, transparent 25%, rgb(1 8 26 / 0.48)),
     linear-gradient(180deg, rgb(6 18 42 / 0.55), rgb(9 26 54 / 0.18) 49%, rgb(3 10 24 / 0.84));
 }
@@ -24,16 +25,32 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .hero.is-january:not(.is-settled) .hero-image img {
-    animation: midnight-descent 3s ease-in-out;
+    animation: midnight-descent 3s cubic-bezier(.36, 0, .35, 1);
   }
 
   .hero.is-january:not(.is-settled) .hero-scrim {
     animation: midnight-shade 3s ease-in-out;
   }
+
+  .hero.is-january:not(.is-settled) .hero-scrim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 73% 49% at 14% 21%, #ffb279, transparent 80%);
+    opacity: 0;
+    animation: midnight-afterglow 2.7s ease-in-out;
+  }
 }
 
 @keyframes midnight-descent {
   from { filter: none; }
+  /* Turn the hue while neutral so the autumn foliage never flashes green. */
+  40% { filter: grayscale(1) contrast(1.09) brightness(0.73) sepia(0) hue-rotate(0deg) saturate(1); }
+  41% { filter: grayscale(1) contrast(1.09) brightness(0.73) sepia(0) hue-rotate(172deg) saturate(1); }
+}
+
+@keyframes midnight-afterglow {
+  40% { opacity: 0.55; }
 }
 
 @keyframes midnight-shade {
