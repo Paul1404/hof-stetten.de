@@ -1,0 +1,101 @@
+---
+// Window centres in the original 2560 × 1707 aerial photograph, west to east.
+const houses = [
+  [[575, 651], [582, 653]],
+  [[591, 708], [601, 710], [607, 712]],
+  [[678, 674], [686, 675]],
+  [[717, 673], [735, 686], [742, 687]],
+  [[782, 689], [790, 691], [822, 701]],
+  [[727, 760], [734, 762], [755, 752]],
+  [[875, 704], [887, 706], [907, 700]],
+  [[932, 693], [945, 689]],
+  [[897, 787], [904, 790]],
+  [[987, 738], [997, 741], [1001, 751]],
+  [[1014, 893], [1026, 888], [1046, 878]],
+  [[1091, 816], [1101, 819], [1138, 820], [1146, 816]],
+  [[1127, 838], [1137, 832]],
+  [[1282, 649], [1288, 650], [1301, 657], [1306, 656]],
+  [[1319, 905], [1320, 917]],
+  [[1471, 683], [1486, 688]],
+  [[1508, 635], [1522, 643]],
+  [[1492, 819], [1501, 821]],
+  [[1632, 832], [1658, 846]],
+  [[1697, 845], [1708, 847], [1719, 860]],
+  [[1754, 853], [1773, 855], [1773, 868]],
+  [[1684, 911], [1692, 914]],
+  [[1939, 889], [1961, 891], [1963, 904]],
+  [[1972, 985], [1997, 989], [1997, 1004]],
+  [[2101, 1012], [2112, 1014]],
+  [[2238, 1028], [2254, 1031], [2280, 1035]],
+];
+---
+<div class="village-lights" aria-hidden="true">
+  <svg viewBox="0 0 2560 1707">
+    <defs>
+      <radialGradient id="window-halo">
+        <stop stop-color="#ffce78" stop-opacity=".85" />
+        <stop offset=".23" stop-color="#ffad47" stop-opacity=".47" />
+        <stop offset=".55" stop-color="#ff9637" stop-opacity=".17" />
+        <stop offset="1" stop-color="#ff8d25" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    {houses.map((windows, i) => (
+      <g style={`--delay:${1400 + i * 44 + (i % 3) * 90}ms`}>
+        {windows.map(([x, y]) => (
+          <circle cx={x} cy={y} r={13 + i % 6} fill="url(#window-halo)" />
+        ))}
+        <path fill={i % 3 === 0 ? "#ffd078" : "#fff3c3"}
+          d={windows.map(([x, y]) => `M${x - 2} ${y - 2}h4v5h-4z`).join("")} />
+      </g>
+    ))}
+    <g style="--delay: 2600ms">
+      <ellipse cx="1127" cy="741" rx="74" ry="54" fill="url(#window-halo)" />
+      <path fill="#ffca72" opacity=".36" d="M1095 735l11-17 18 21 30-17 2 17-31 20-28-3z" />
+      <path fill="#fff5c3" d="M1109 757v-7q2-3 4 0v8z M1129 747l-1-9 3-2 1 9z M1137 742l-1-9 3-2 1 9z M1146 736l-1-9 3-2 1 9z" />
+    </g>
+    <g style="--delay: 2820ms">
+      <circle cx="1134" cy="700" r="25" fill="url(#window-halo)" />
+      <path fill="#ffefb9" d="M1132 701v-4h5v5z" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .village-lights {
+    display: none;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  :global(.is-january) .village-lights { display: block; }
+
+  /* Mirror the photo's cover crop and focal point, including portrait screens. */
+  svg {
+    --focus: 50%;
+    position: absolute;
+    top: 50%;
+    left: var(--focus);
+    width: max(100%, calc(100cqh * 2560 / 1707));
+    max-width: none;
+    transform: translate(calc(-1 * var(--focus)), -50%);
+  }
+
+  @media (max-width: 47.999rem) {
+    svg { --focus: 44%; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.is-january:not(.is-settled)) g {
+      animation: light-window 480ms ease-out var(--delay) backwards;
+    }
+  }
+
+  @keyframes light-window {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>

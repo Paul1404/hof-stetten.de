@@ -1,0 +1,79 @@
+.hero.is-january .hero-subtitle {
+  display: none;
+}
+
+.hero.is-january .hero-title-wrap {
+  justify-content: center;
+  padding-bottom: clamp(4rem, 8svh, 5rem);
+}
+
+.hero.is-january .hero-title-panel {
+  animation: none;
+  text-align: center;
+  text-shadow: 0 2px 12px rgb(3 12 27 / 0.8);
+}
+
+.hero.is-january .hero-title {
+  color: #fffaf0;
+  font-size: min(18vw, clamp(5rem, 13svh, 7.5rem));
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-shadow: inherit;
+}
+
+.hero.is-january .new-year-greeting {
+  margin-top: clamp(0.5rem, 1.5svh, 1rem);
+  font-family: var(--font-serif);
+  font-weight: 350;
+}
+
+.hero.is-january .new-year-greeting p {
+  font-size: clamp(1.375rem, 3.8svh, 2rem);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.hero.is-january .new-year-greeting span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin-top: 0.3em;
+  color: #ffe0aa;
+  font-size: clamp(2.25rem, 6.5svh, 3.75rem);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.09em;
+  line-height: 1;
+}
+
+.hero.is-january .new-year-greeting span::before,
+.hero.is-january .new-year-greeting span::after {
+  content: "";
+  width: min(16vw, 1.8em);
+  height: 1px;
+  margin-bottom: 0.2em;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.hero.is-january .new-year-greeting span::after {
+  margin-left: -0.09em;
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-january:not(.is-settled) .hero-title {
+    animation: january-appear 1.6s 0.4s ease-out backwards;
+  }
+
+  .hero.is-january:not(.is-settled) .new-year-greeting p {
+    animation: january-appear 1.6s 2.4s ease-out backwards;
+  }
+
+  .hero.is-january:not(.is-settled) .new-year-greeting span {
+    animation: january-appear 1.8s 3.3s ease-out backwards;
+  }
+}
+
+@keyframes january-appear {
+  from { opacity: 0; transform: translateY(0.15em); }
+}

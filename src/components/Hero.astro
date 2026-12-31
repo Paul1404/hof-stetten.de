@@ -1,6 +1,9 @@
 ---
 import { Picture } from "astro:assets";
 import hero from "../assets/images/hofstetten-luftbild-herbst.webp";
+import VillageLights from "./VillageLights.astro";
+import "../styles/midnight.css";
+import "../styles/new-year-type.css";
 import PhotoCredit from "./PhotoCredit.astro";
 ---
 <section class="hero">
@@ -52,6 +55,9 @@ import PhotoCredit from "./PhotoCredit.astro";
         <path class="hero-stream" pathLength="1" d="M 684 456 C 637 493 575 515 513 538 C 447 563 388 590 321 625 C 272 651 225 674 172 693" />
       </svg>
     </div>
+    <VillageLights />
+    <canvas class="fireworks" aria-hidden="true"></canvas>
+    <canvas class="snow" aria-hidden="true"></canvas>
     <div class="hero-credit">
       <PhotoCredit
         label="Quelle"
@@ -67,14 +73,54 @@ import PhotoCredit from "./PhotoCredit.astro";
   <div class="shell hero-title-wrap">
     <div class="hero-title-panel">
       <h1 class="hero-title">Hofstetten</h1>
+      <div class="new-year-greeting">
+        <p>Ein frohes neues Jahr</p>
+        <span>2027</span>
+      </div>
       <p class="hero-subtitle">Ein Kirchdorf in den Haßbergen, zwischen Ebern und Haßfurt.</p>
     </div>
   </div>
+  <button class="scene-toggle" type="button" hidden>Animation anhalten</button>
 </section>
 
+<style>
+  .hero:not(.is-january) .new-year-greeting,
+  .hero:not(.is-january) canvas { display: none; }
+
+  @media (max-width: 47.999rem) {
+    .hero.is-january .hero-image img { object-position: 44% 50%; }
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .scene-toggle {
+    position: absolute;
+    z-index: 2;
+    bottom: 0.5rem;
+    left: max(1rem, calc((100% - 64rem) / 2));
+    min-height: 2.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.035em;
+    cursor: pointer;
+    color: #fff9e6;
+  }
+
+  .scene-toggle:hover { text-decoration: underline; }
+</style>
+
 <script>
-  const awakening = document.querySelector<HTMLElement>(".hero-awakening");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  import { observeJanuary } from "../scripts/january";
+
+  const hero = document.querySelector<HTMLElement>(".hero")!;
+  const awakening = hero.querySelector<HTMLElement>(".hero-awakening")!;
+  const toggle = hero.querySelector<HTMLButtonElement>(".scene-toggle")!;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let hasPlayed = false;
 
   try {
@@ -83,7 +129,9 @@ import PhotoCredit from "./PhotoCredit.astro";
     // Storage may be unavailable in strict privacy modes. Playing once is harmless.
   }
 
-  if (awakening && !reduceMotion && !hasPlayed) {
+  function playOriginal() {
+    if (reduceMotion.matches || hasPlayed) return;
+    hasPlayed = true;
     awakening.hidden = false;
     requestAnimationFrame(() => awakening.setAttribute("data-playing", "true"));
     awakening.addEventListener("animationend", (event) => {
@@ -95,4 +143,40 @@ import PhotoCredit from "./PhotoCredit.astro";
       // See note above.
     }
   }
+
+  let january = false;
+  let paused = false;
+  let stopEffects: (() => void) | undefined;
+
+  function renderScene() {
+    stopEffects?.();
+    stopEffects = undefined;
+    const still = paused || reduceMotion.matches;
+    hero.classList.toggle("is-january", january);
+    hero.classList.toggle("is-settled", january && still);
+    toggle.hidden = !january || reduceMotion.matches;
+    toggle.textContent = paused ? "Animation neu starten" : "Animation anhalten";
+    if (!january) {
+      playOriginal();
+      return;
+    }
+    awakening.hidden = true;
+    if (still) return;
+
+    const controller = new AbortController();
+    stopEffects = () => controller.abort();
+    void import("../scripts/celebration").then(({ celebrate }) => {
+      if (!controller.signal.aborted) celebrate(hero, controller.signal);
+    });
+  }
+
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    renderScene();
+  });
+  reduceMotion.addEventListener("change", renderScene);
+  observeJanuary((active) => {
+    january = active;
+    renderScene();
+  });
 </script>
