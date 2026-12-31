@@ -1,0 +1,41 @@
+/* Keep the bright walls and road legible under the blue moonlight. */
+.hero.is-january .hero-image img {
+  filter: grayscale(0.94) contrast(1.22) brightness(0.46) sepia(0.7) hue-rotate(172deg) saturate(2.15);
+  transform: none;
+  animation: none;
+}
+
+.hero.is-january .hero-scrim {
+  background:
+    radial-gradient(ellipse 66% 65% at 15% 0%, rgb(142 189 238 / 0.19), transparent 76%),
+    radial-gradient(ellipse 72% 54% at 54% 46%, transparent 25%, rgb(1 8 26 / 0.48)),
+    linear-gradient(180deg, rgb(6 18 42 / 0.55), rgb(9 26 54 / 0.18) 49%, rgb(3 10 24 / 0.84));
+}
+
+.hero.is-january .hero-scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 32% at 51% 42%, rgb(255 191 113 / 0.16), transparent),
+    radial-gradient(ellipse 58% 10% at 51% 51%, rgb(255 213 155 / 0.09), transparent);
+  opacity: var(--flash, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-january:not(.is-settled) .hero-image img {
+    animation: midnight-descent 3s ease-in-out;
+  }
+
+  .hero.is-january:not(.is-settled) .hero-scrim {
+    animation: midnight-shade 3s ease-in-out;
+  }
+}
+
+@keyframes midnight-descent {
+  from { filter: none; }
+}
+
+@keyframes midnight-shade {
+  from { opacity: 0.35; }
+}
