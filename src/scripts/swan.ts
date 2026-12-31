@@ -47,7 +47,7 @@ function star(
   if (alpha <= 0) return;
   ctx.globalAlpha = alpha;
   ctx.drawImage(glow, x - r * 2, y - r * 2, 4 * r, 4 * r);
-  ctx.fillStyle = "#fff3c9";
+  ctx.fillStyle = "#daeeff";
   ctx.beginPath();
   for (let i = 0; i < 8; i++) {
     const a = (i * tau) / 8,
@@ -127,8 +127,8 @@ export function drawSwan(
   ctx.translate(X0, Y0);
   ctx.scale(1.25, 1);
   const mist = ctx.createRadialGradient(0, 0, 1, 0, 0, 117);
-  mist.addColorStop(0, "#6187c2");
-  mist.addColorStop(0.62, "#334c96");
+  mist.addColorStop(0, "#278afa");
+  mist.addColorStop(0.62, "#164bcc");
   mist.addColorStop(1, "#30266900");
   ctx.globalAlpha = magic * 0.44;
   ctx.fillStyle = mist;
@@ -171,12 +171,12 @@ export function drawSwan(
       (1 - f) *
       (0.61 + 0.23 * Math.sin(seed * 345 + t * (3 + seed * 2)) + 0.16 * gleam);
     ctx.globalAlpha = alpha * (0.56 + 0.31 * merge);
-    ctx.fillStyle = amber ? "#ff8b22" : "#fff4d8";
+    ctx.fillStyle = amber && merge > 0.9 ? "#ff8b22" : seed > 0.75 ? "#a4eaff" : "#368bff";
     const size = r * (1.85 - 0.72 * merge + 0.44 * gleam);
     ctx.beginPath();
     ctx.arc(x, y, size, 0, tau);
     ctx.fill();
-    if (seed > 0.76) {
+    if (seed > 0.66) {
       const R = size * (9 + 3 * Math.sin(t * 5 + seed * 51));
       ctx.globalAlpha = alpha * 0.92;
       ctx.drawImage(glow, x - R, y - R, 2 * R, 2 * R);

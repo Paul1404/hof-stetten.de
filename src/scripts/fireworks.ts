@@ -1,53 +1,93 @@
 import { burstTime, drawSwan, finaleEnd } from "./swan";
 
-// Burst time in seconds, position over the village, radius and colour.
+// Time, position, radius, pattern, outer sparks and inner sparks.
 const score = [
-  [1.25, 0.32, 0.26, 0.17, "#ffbc62"],
-  [2.92, 0.69, 0.22, 0.15, "#ffe8bb"],
-  [3.43, 0.57, 0.31, 0.10, "#ffc879"],
-  [5.28, 0.44, 0.24, 0.20, "#ffdb95"],
-  [7.45, 0.24, 0.28, 0.14, "#ffbd68"],
-  [7.80, 0.76, 0.26, 0.15, "#ffcf83"],
+  [1.25, 0.32, 0.26, 0.17, "peony", "#ff355c", "#ffba42"],
+  [2.92, 0.69, 0.22, 0.15, "ring", "#24efa4", "#bcffdd"],
+  [3.43, 0.57, 0.31, 0.10, "star", "#ff63b6", "#ffcd76"],
+  [5.28, 0.44, 0.24, 0.20, "willow", "#ffad36", "#ff6643"],
+  [7.45, 0.24, 0.28, 0.14, "palm", "#bd66ff", "#ff74cf"],
+  [7.80, 0.76, 0.26, 0.15, "chrysanthemum", "#12dfdb", "#83ffab"],
 ] as const;
+
+function makeGlow(colour: string) {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 32;
+  const brush = sprite.getContext("2d");
+  if (brush) {
+    const light = brush.createRadialGradient(16, 16, 0, 16, 16, 16);
+    light.addColorStop(0, "#ffffff");
+    light.addColorStop(0.13, colour + "d9");
+    light.addColorStop(0.42, colour + "42");
+    light.addColorStop(1, colour + "00");
+    brush.fillStyle = light;
+    brush.fillRect(0, 0, 32, 32);
+  }
+  return sprite;
+}
+
+const blue = "#187aff";
+const swanGlow = makeGlow(blue);
+
+function makeShell([time, x, y, radius, pattern, colour, accent]: typeof score[number]) {
+  const glow = makeGlow(colour);
+  const innerGlow = makeGlow(accent);
+  const count = pattern === "ring" ? 52 : Math.round(radius * 590);
+  const sparks = Array.from({ length: count }, (_, i) => {
+    const turn = 2 * Math.PI * i / count;
+    const depth = Math.random() * 2 - 1;
+    let angle = i * 2.4 + Math.random() * 0.12;
+    let speed = Math.sqrt(1 - depth * depth) * (0.85 + Math.random() * 0.25);
+    let trail = 0.8 + Math.random() * 0.35;
+    let gravity = 0.09 + Math.random() * 0.045;
+    let life = (1.3 + radius * 9) * (0.52 + Math.random() * 0.42);
+
+    switch (pattern) {
+      case "ring":
+        angle = turn;
+        speed = 0.97 + Math.random() * 0.05;
+        trail = 0.35;
+        gravity = 0.07;
+        life = 1.65 + Math.random() * 0.35;
+        break;
+      case "star":
+        angle = turn;
+        speed = 0.55 + 0.5 * Math.abs(Math.cos(5 * angle));
+        break;
+      case "willow":
+        trail = 1.8;
+        life = 2.5 + Math.random() * 0.65;
+        break;
+      case "palm":
+        angle = (i % 9) * Math.PI * 2 / 9 + (Math.random() - 0.5) * 0.09;
+        speed = 0.45 + Math.random() * 0.65;
+        trail = 1.45;
+        break;
+      case "chrysanthemum":
+        angle = turn;
+        speed = (i % 2 ? 0.56 : 1) * (0.92 + Math.random() * 0.13);
+        break;
+    }
+    const inner = speed < 0.68;
+    return {
+      dx: Math.cos(angle) * speed,
+      dy: Math.sin(angle) * speed,
+      life, trail, gravity,
+      colour: inner ? accent : colour,
+      glow: inner ? innerGlow : glow,
+      phase: Math.random() * 6.28,
+      weight: 0.65 + Math.random() * 0.85,
+    };
+  });
+  return { time, x, y, radius, colour, glow, sparks };
+}
 
 export function launchFireworks(canvas: HTMLCanvasElement, onFinish?: () => void): () => void {
   const context = canvas.getContext("2d");
   if (!context) return () => {};
   const ctx = context;
   const scene = canvas.parentElement;
-  const shells = score.map(([time, x, y, radius, colour]) => ({
-    time, x, y, radius, colour,
-    sparks: Array.from({ length: Math.round(radius * 540) }, (_, i) => {
-      // Project a spherical shell onto the photograph with varied initial speeds.
-      const angle = i * 2.4 + Math.random() * 0.12;
-      const depth = Math.random() * 2 - 1;
-      const willow = i % (radius >= 0.2 ? 2 : 5) === 0;
-      const speed = Math.sqrt(1 - depth * depth) * (0.85 + Math.random() * 0.25);
-      return {
-        dx: Math.cos(angle) * speed,
-        dy: Math.sin(angle) * speed,
-        life: (1.3 + radius * 9) * (willow ? 1 : 0.52 + Math.random() * 0.42),
-        trail: willow ? 1.65 : 0.8 + Math.random() * 0.35,
-        gravity: 0.09 + Math.random() * 0.045,
-        phase: Math.random() * 6.28,
-        weight: 0.65 + Math.random() * 0.85,
-      };
-    }),
-  }));
-
-  // Reuse a soft point of light instead of blurring the canvas for every spark.
-  const glow = document.createElement("canvas");
-  glow.width = glow.height = 32;
-  const brush = glow.getContext("2d");
-  if (brush) {
-    const light = brush.createRadialGradient(16, 16, 0, 16, 16, 16);
-    light.addColorStop(0, "#fff5ce");
-    light.addColorStop(0.15, "#ffbd5590");
-    light.addColorStop(0.45, "#ff94272b");
-    light.addColorStop(1, "#ff8d1500");
-    brush.fillStyle = light;
-    brush.fillRect(0, 0, 32, 32);
-  }
+  const shells = score.map(makeShell);
 
   let start = performance.now();
   let hiddenAt = document.hidden ? start : null;
@@ -70,6 +110,7 @@ export function launchFireworks(canvas: HTMLCanvasElement, onFinish?: () => void
     document.removeEventListener("visibilitychange", visibilityChanged);
     cancelAnimationFrame(frame);
     scene?.style.removeProperty("--flash");
+    scene?.style.removeProperty("--burst");
     canvas.width = canvas.height = 1;
   }
 
@@ -117,12 +158,13 @@ export function launchFireworks(canvas: HTMLCanvasElement, onFinish?: () => void
           const py = y + (h * 0.49 - y) * u * (0.5 + 0.5 * u);
           ctx.globalAlpha = (1 - age) ** 2;
           const size = i === 0 ? 2.7 : 1.45;
-          if (i === 0) ctx.drawImage(glow, px - 9, py - 9, 20, 20);
+          if (i === 0) ctx.drawImage(shell.glow, px - 9, py - 9, 20, 20);
           ctx.fillRect(px, py, size, size);
         }
         continue;
       }
 
+      if (t < 0.12) scene?.style.setProperty("--burst", shell.colour);
       flash = Math.max(flash, Math.exp(-4.5 * t));
       const halo = ctx.createRadialGradient(x, y, 0, x, y, radius);
       halo.addColorStop(0, shell.colour);
@@ -136,10 +178,11 @@ export function launchFireworks(canvas: HTMLCanvasElement, onFinish?: () => void
       const distance = radius * (1 - Math.exp(-2.2 * t));
       const fall = radius * t * t;
       const drift = radius * 0.025 * t * t;
-      ctx.strokeStyle = shell.colour;
+
       ctx.fillStyle = "#fff6db";
       for (const spark of shell.sparks) {
         if (t >= spark.life) continue;
+        ctx.strokeStyle = spark.colour;
         const { dx, dy, phase, weight, gravity, trail } = spark;
         const px = x + dx * distance + drift;
         const py = y + dy * distance + fall * gravity;
@@ -167,14 +210,15 @@ export function launchFireworks(canvas: HTMLCanvasElement, onFinish?: () => void
         }
         ctx.globalAlpha = fade * shimmer;
         const size = (6 + Math.min(t, 1) * 2) * weight;
-        ctx.drawImage(glow, px - size, py - size, size * 2, size * 2);
+        ctx.drawImage(spark.glow, px - size, py - size, size * 2, size * 2);
         ctx.fillRect(px - weight, py - weight, weight * 1.8, weight * 1.8);
       }
     }
 
     const swanAge = elapsed - burstTime;
+    if (swanAge >= 0 && swanAge < 0.12) scene?.style.setProperty("--burst", blue);
     if (swanAge >= 0) flash = Math.max(flash, Math.exp(-3.5 * swanAge));
-    drawSwan(ctx, glow, w, h, swanAge);
+    drawSwan(ctx, swanGlow, w, h, swanAge);
 
     const value = flash.toFixed(2);
     if (value !== lastFlash) scene?.style.setProperty("--flash", value);
