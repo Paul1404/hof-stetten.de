@@ -20,7 +20,7 @@ export async function smokeSite(base: string, secret: string) {
   const denied = await get("/", false);
   assert(denied.status === 403, `Origin without verification returned ${denied.status}, expected 403`);
 
-  const pending = new Set(["/", "/quellen/", "/impressum/", "/datenschutz/"]);
+  const pending = new Set(["/", "/2027/", "/quellen/", "/impressum/", "/datenschutz/"]);
   const checked = new Set<string>();
   let pages = 0;
   let assets = 0;
@@ -57,6 +57,11 @@ export async function smokeSite(base: string, secret: string) {
       const html = await response.text();
       assert(/<title>\s*[^<]+<\/title>/i.test(html), `${path} has no page title`);
       assert(/<h1(?:\s|>)/i.test(html), `${path} has no main heading`);
+      if (path === "/" || path === "/2027/") {
+        const replay = path === "/2027/";
+        assert(html.includes("data-replay") === replay, `Unexpected replay mode on ${path}`);
+        assert(html.includes("/analytics-consent.js") === !replay, `Unexpected analytics on ${path}`);
+      }
       // Parse generated HTML with Bun's HTML parser, including responsive images.
       await new HTMLRewriter().on("[href], [src], [srcset]", {
         element(element) {

@@ -26,6 +26,9 @@ It uses Astro, Tailwind CSS, Bun, static output, Docker for testing, and GitHub 
 - Verify image licensing, acquisition source, and attribution.
 - Verify the www redirect to the apex on GitHub Pages, including path and query. The legacy origin header applies only to the container tests.
 
+The homepage follows the January 2027 Berlin date window. Keep `/2027/` available
+year-round with the same scene, reduced-motion support, no analytics and no sitemap entry.
+
 ## Commands
 
 - `bun run check`: Astro validation
