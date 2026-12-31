@@ -1,3 +1,5 @@
+import { burstTime, drawSwan, finaleEnd } from "./swan";
+
 // Burst time in seconds, position over the village, radius and colour.
 const score = [
   [1.25, 0.32, 0.26, 0.17, "#ffbc62"],
@@ -6,7 +8,6 @@ const score = [
   [5.10, 0.44, 0.24, 0.20, "#ffdb95"],
   [6.85, 0.24, 0.30, 0.11, "#ffbd68"],
   [7.05, 0.76, 0.29, 0.12, "#ffcf83"],
-  [7.70, 0.53, 0.23, 0.21, "#ffeac1"],
 ] as const;
 
 export function launchFireworks(canvas: HTMLCanvasElement): () => void {
@@ -58,7 +59,7 @@ export function launchFireworks(canvas: HTMLCanvasElement): () => void {
 
   function draw(now: number) {
     const elapsed = (now - start) / 1000;
-    if (elapsed >= 10.9) return stop();
+    if (elapsed >= finaleEnd) return stop();
     frame = requestAnimationFrame(draw);
     if (elapsed - previous < 1 / 65) return;
     previous = elapsed;
@@ -145,6 +146,8 @@ export function launchFireworks(canvas: HTMLCanvasElement): () => void {
         ctx.fillRect(px - weight, py - weight, weight * 1.8, weight * 1.8);
       }
     }
+
+    drawSwan(ctx, glow, w, h, elapsed - burstTime);
 
     const value = flash.toFixed(2);
     if (value !== lastFlash) scene?.style.setProperty("--flash", value);
