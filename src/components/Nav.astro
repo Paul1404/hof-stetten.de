@@ -1,10 +1,12 @@
 ---
+interface Props { localSections?: boolean }
+const sectionBase = Astro.props.localSections ? "" : "/";
 const LINKS = [
-  { href: "/#luftbild", label: "Luftbild" },
-  { href: "/#geschichte", label: "Geschichte" },
-  { href: "/#st-anna", label: "Kapelle" },
-  { href: "/#landschaft", label: "Landschaft" },
-  { href: "/#dorfleben", label: "Im Dorf" },
+  { href: `${sectionBase}#luftbild`, label: "Luftbild" },
+  { href: `${sectionBase}#geschichte`, label: "Geschichte" },
+  { href: `${sectionBase}#st-anna`, label: "Kapelle" },
+  { href: `${sectionBase}#landschaft`, label: "Landschaft" },
+  { href: `${sectionBase}#dorfleben`, label: "Im Dorf" },
   { href: "/quellen", label: "Quellen" },
 ];
 

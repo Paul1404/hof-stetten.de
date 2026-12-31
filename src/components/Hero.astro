@@ -5,8 +5,10 @@ import VillageLights from "./VillageLights.astro";
 import "../styles/midnight.css";
 import "../styles/new-year-type.css";
 import PhotoCredit from "./PhotoCredit.astro";
+interface Props { replay?: boolean }
+const { replay = false } = Astro.props;
 ---
-<section class="hero">
+<section class:list={["hero", { "is-january": replay }]} data-replay={replay || undefined}>
   <div class="hero-image">
     <Picture
       src={hero}
@@ -192,8 +194,11 @@ import PhotoCredit from "./PhotoCredit.astro";
     renderScene();
   });
   reduceMotion.addEventListener("change", renderScene);
-  observeJanuary((active) => {
+  function setJanuary(active: boolean) {
     january = active;
     renderScene();
-  });
+  }
+
+  if (hero.hasAttribute("data-replay")) setJanuary(true);
+  else observeJanuary(setJanuary);
 </script>

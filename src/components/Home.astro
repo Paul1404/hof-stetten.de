@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Hero from "./Hero.astro";
+import Introduction from "./Introduction.astro";
+import AerialPortrait from "./AerialPortrait.astro";
+import History from "./History.astro";
+import Chapel from "./Chapel.astro";
+import Nature from "./Nature.astro";
+import VillageLife from "./VillageLife.astro";
+import VillageYear from "./VillageYear.astro";
+import Footer from "./Footer.astro";
+interface Props { replay?: boolean }
+const { replay = false } = Astro.props;
+---
+<Base
+  title={replay ? "Ein frohes neues Jahr 2027 aus Hofstetten" : undefined}
+  description={replay ? "Ein Neujahrsgruß aus Hofstetten mit Feuerwerk über dem Dorf und der Kapelle St. Anna." : undefined}
+  noindex={replay}
+  analytics={!replay}
+>
+  <Nav localSections={replay} />
+  <main id="hauptinhalt" tabindex="-1">
+    <Hero replay={replay} />
+    <Introduction />
+    <AerialPortrait />
+    <History />
+    <Chapel />
+    <Nature />
+    <VillageLife />
+    <VillageYear />
+  </main>
+  <Footer />
+</Base>
