@@ -18,8 +18,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 42% 32% at 51% 42%, rgb(255 191 113 / 0.16), transparent),
-    radial-gradient(ellipse 58% 10% at 51% 51%, rgb(255 213 155 / 0.09), transparent);
+    radial-gradient(ellipse 42% 32% at 51% 42%, color-mix(in srgb, var(--burst, #ffbf71) 22%, transparent), transparent),
+    radial-gradient(ellipse 58% 10% at 51% 51%, color-mix(in srgb, var(--burst, #ffd59b) 12%, transparent), transparent);
   opacity: var(--flash, 0);
 }
 
