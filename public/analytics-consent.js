@@ -72,7 +72,8 @@
   const style = document.createElement('style');
   style.textContent = '#site-analytics-consent{position:relative;z-index:2147483647;font:14px/1.5 system-ui,sans-serif;color:#17212c}#site-analytics-consent *{box-sizing:border-box}#site-analytics-consent button,#site-analytics-consent a{font:inherit;text-decoration:underline;color:inherit;cursor:pointer}#site-analytics-consent button{min-height:44px;padding:8px 12px;border:1px solid #536170;border-radius:5px;background:#fff}#site-analytics-consent [data-settings]{position:fixed;bottom:8px;left:8px;font-size:12px;background:#fff}#site-analytics-consent section{position:fixed;left:12px;right:12px;bottom:62px;margin:auto;max-width:650px;max-height:75vh;overflow:auto;padding:20px;background:#fff;border:1px solid #536170;border-radius:8px;box-shadow:0 6px 30px #0003}#site-analytics-consent h2{font:bold 18px/1.4 system-ui;margin:0 0 8px}#site-analytics-consent p{margin:0 0 12px}#site-analytics-consent nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#site-analytics-consent [hidden]{display:none!important}';
   root.append(style);
-  const settings = document.createElement('button');
+  const footerButton = document.querySelector('button[data-analytics-settings]');
+  const settings = footerButton || document.createElement('button');
   settings.type = 'button'; settings.dataset.settings = ''; settings.textContent = words.settings;
   const panel = document.createElement('section');
   panel.setAttribute('aria-label', words.settings);
@@ -83,21 +84,39 @@
   const allow = document.createElement('button'); allow.type = 'button'; allow.textContent = words.allow;
   const link = document.createElement('a'); link.href = privacy; link.textContent = words.policy;
   const close = document.createElement('button'); close.type = 'button'; close.textContent = words.close;
-  nav.append(reject, allow, link, close); panel.append(heading, text, nav); root.append(settings, panel);
+  nav.append(reject, allow, link, close); panel.append(heading, text, nav); root.append(panel);
+  if (footerButton) {
+    settings.hidden = false;
+    panel.style.bottom = '12px';
+  } else {
+    panel.before(settings);
+  }
   panel.hidden = read() !== null;
+  let openedFromSettings = false;
+  function dismiss() {
+    panel.hidden = true;
+    if (!footerButton || openedFromSettings) settings.focus();
+    openedFromSettings = false;
+  }
   function choose(value) {
     const wasLoaded = loaded;
     memoryChoice = value;
     try { localStorage.setItem(key, JSON.stringify({ value, at: Date.now() })); } catch { /* Fail closed across pages. */ }
-    panel.hidden = true; settings.focus();
+    dismiss();
     if (wasLoaded) location.reload(); else load();
   }
   reject.onclick = () => choose('reject'); allow.onclick = () => choose('allow');
-  settings.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) reject.focus(); };
-  close.onclick = () => { panel.hidden = true; settings.focus(); };
+  settings.onclick = () => {
+    if (!panel.hidden) return dismiss();
+    openedFromSettings = true;
+    panel.hidden = false;
+    reject.focus();
+  };
+  close.onclick = dismiss;
   panel.onkeydown = event => { if (event.key === 'Escape') close.click(); };
   window.addEventListener('storage', event => { if (event.key === key && loaded) location.reload(); });
   window.siteAnalyticsConsent = { open: () => settings.click(), destroy: () => {
+    if (footerButton) { settings.hidden = true; settings.onclick = null; }
     root.remove(); delete window.siteAnalyticsConsent;
     if (loaded) location.reload();
     else { window.fetch = originalFetch; navigator.sendBeacon = originalBeacon; }
