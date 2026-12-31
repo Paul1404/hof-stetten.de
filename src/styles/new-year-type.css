@@ -22,13 +22,13 @@
 }
 
 .hero.is-january .new-year-greeting {
-  margin-top: clamp(0.5rem, 1.5svh, 1rem);
+  margin-top: clamp(0.375rem, 1svh, 0.75rem);
   font-family: var(--font-serif);
   font-weight: 350;
 }
 
 .hero.is-january .new-year-greeting p {
-  font-size: clamp(1.375rem, 3.8svh, 2rem);
+  font-size: clamp(1.375rem, min(7vw, 3.8svh), 2rem);
   font-style: italic;
   line-height: 1.2;
 }
@@ -40,7 +40,7 @@
   gap: 0.5em;
   margin-top: 0.3em;
   color: #ffe0aa;
-  font-size: clamp(2.25rem, 6.5svh, 3.75rem);
+  font-size: clamp(2.25rem, min(13vw, 6.5svh), 3.75rem);
   font-variant-numeric: lining-nums;
   letter-spacing: 0.09em;
   line-height: 1;
@@ -49,7 +49,8 @@
 .hero.is-january .new-year-greeting span::before,
 .hero.is-january .new-year-greeting span::after {
   content: "";
-  width: min(16vw, 1.8em);
+  width: min(14vw, 1.8em);
+  transform-origin: right;
   height: 1px;
   margin-bottom: 0.2em;
   background: linear-gradient(90deg, transparent, currentColor);
@@ -57,7 +58,8 @@
 
 .hero.is-january .new-year-greeting span::after {
   margin-left: -0.09em;
-  transform: scaleX(-1);
+  transform-origin: left;
+  background: linear-gradient(90deg, currentColor, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -66,12 +68,21 @@
   }
 
   .hero.is-january:not(.is-settled) .new-year-greeting p {
-    animation: january-appear 1.6s 2.4s ease-out backwards;
+    animation: january-appear 1.6s 1.65s ease-out backwards;
   }
 
   .hero.is-january:not(.is-settled) .new-year-greeting span {
-    animation: january-appear 1.8s 3.3s ease-out backwards;
+    animation: january-appear 1.8s 2.65s ease-out backwards;
   }
+
+  .hero.is-january:not(.is-settled) .new-year-greeting span::before,
+  .hero.is-january:not(.is-settled) .new-year-greeting span::after {
+    animation: january-hairline 1.4s 3.15s ease-out backwards;
+  }
+}
+
+@keyframes january-hairline {
+  from { transform: scaleX(0); }
 }
 
 @keyframes january-appear {
